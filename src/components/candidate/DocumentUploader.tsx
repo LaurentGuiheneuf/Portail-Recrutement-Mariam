@@ -71,11 +71,12 @@ export default function DocumentUploader({
         setStatus('rejected');
         setErrorMessage(result.reason);
       }
-    } catch (err: any) {
+
+    } catch (err: unknown) {
       setStatus('rejected');
-      setErrorMessage(err.message || "Une erreur technique s'est produite.");
+      setErrorMessage(err instanceof Error ? err.message : "Une erreur technique s'est produite.");
     } finally {
-      // Réinitialise l'input pour permettre de re-sélectionner le même fichier après correction
+    // Réinitialise l'input pour permettre de re-sélectionner le même fichier après correction
       e.target.value = '';
     }
   };

@@ -14,17 +14,37 @@ export async function POST(request: Request) {
     if (!file || !accessToken || !docType) {
       return NextResponse.json({ error: 'Fichier ou paramètres manquants.' }, { status: 400 });
     }
+    const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      return NextResponse.json(
+        { error: 'Format de fichier non autorisé (PDF, JPG, PNG ou WebP uniquement).' },
+        { status: 400 }
+      );
+    }
 
     // 1. Vérifier que le dossier candidat existe via le token
-    const { data: application, error: appError } = await supabaseAdmin
-      .from('applications')
-      .select('id, first_name, last_name, contract_type')
-      .eq('access_token', accessToken)
-      .single();
+      const { data: application, error: appError } = await supabaseAdmin
+        .from('applications')
+        .select('id, first_name, last_name, contract_type, ai_attempts')
+        .eq('access_token', accessToken)
+        .single();
+
 
     if (appError || !application) {
       return NextResponse.json({ error: 'Dossier introuvable ou lien invalide.' }, { status: 404 });
     }
+
+    if ((application.ai_attempts || 0) >= 20) {
+      return NextResponse.json(
+        { error: 'Nombre maximum de tentatives atteint pour ce dossier. Contactez l’agence.' },
+        { status: 429 }
+      );
+    }
+
+    await supabaseAdmin
+      .from('applications')
+      .update({ ai_attempts: (application.ai_attempts || 0) + 1 })
+      .eq('id', application.id);
 
     // 2. Récupérer la règle métier correspondante
     const contractType = application.contract_type as ContractType;
