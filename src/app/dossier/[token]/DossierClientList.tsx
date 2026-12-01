@@ -1,16 +1,14 @@
 'use client';
 
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { PartyPopper } from 'lucide-react';
 import { DocRequirement } from '@/lib/constants/requiredDocs';
 import DocumentUploader from '@/components/candidate/DocumentUploader';
 
-type DocumentStatus = NonNullable<ComponentProps<typeof DocumentUploader>['initialStatus']>;
-
 interface DossierClientListProps {
   requirements: DocRequirement[];
   accessToken: string;
-  existingDocs: { doc_type: string; status: DocumentStatus; file_name: string }[];
+  existingDocs: { doc_type: string; status: string; file_name: string }[];
   initialComplete: boolean;
 }
 
@@ -51,7 +49,7 @@ export default function DossierClientList({
             key={req.type}
             requirement={req}
             accessToken={accessToken}
-            initialStatus={existing?.status}
+            initialStatus={existing?.status as 'valide' | 'en_attente' | 'rejete' | undefined}
             initialFileName={existing?.file_name}
             onValidated={() => handleDocValidated(req.type)}
           />
